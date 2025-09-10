@@ -1,0 +1,544 @@
+{
+  "name": "Automation with Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Personal Information",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Applicant's name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Father's Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Gender",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Male"
+                  },
+                  {
+                    "option": "Female"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Contact Nos",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Address",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "City",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Date of Birth",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        -80
+      ],
+      "id": "b5fe98ef-2d17-4969-88cd-14ea85892fe0",
+      "name": "Registration form",
+      "webhookId": "13a4edff-3a49-4c38-a9c6-9b7e837872b1"
+    },
+    {
+      "parameters": {
+        "operation": "getTimeBetweenDates",
+        "startDate": "={{ $json['Date of Birth'] }}",
+        "endDate": "={{ $now }}",
+        "units": [
+          "year"
+        ],
+        "outputFieldName": "Age",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        -80
+      ],
+      "id": "e4e6e19c-8324-479f-b727-4828226afaf5",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ef294086-8de7-4a5b-bb18-c854f87e06a4",
+              "leftValue": "={{ $json.Age.years }}",
+              "rightValue": 28,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        -80
+      ],
+      "id": "24206da7-b14e-4b30-a428-d555683a08bf",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Qualification",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Matric"
+                  },
+                  {
+                    "option": "Intermediate"
+                  },
+                  {
+                    "option": "Graduation"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "School\\ College\\University name ",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        336,
+        -192
+      ],
+      "id": "8dc1a3fd-c4de-4a5b-bf2e-131b83116f22",
+      "name": "second page",
+      "webhookId": "e5258480-3393-4bd3-b96a-c1a9e21e5715"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Registration form').item.json.Email }}",
+        "subject": "Exceeded eligibility",
+        "emailType": "text",
+        "message": "=Hi,  {{ $('Registration form').item.json['Applicant\\'s name'] }}!\n\nYou have been tried to apply for our program.\nWe are extremely sorry to tell you that this program is only eligible for the candidates who are less than 28 years old.\n\nThankyou.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        336,
+        0
+      ],
+      "id": "25c7ef8d-a954-464e-9396-c2ada1f6fbea",
+      "name": "Send a message",
+      "webhookId": "8a2b4b1e-8698-464e-8fdb-e550735a46ff",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "kTbMjYZ5lbAyiPvx",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Qualification }}",
+                    "rightValue": "Matric",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a193bebd-0dde-4624-8ff0-9dd0011f0850"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Matric "
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8cf1defd-2006-4289-a4d1-7d8a0c2c46c6",
+                    "leftValue": "={{ $json.Qualification }}",
+                    "rightValue": "Intermediate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Intermediate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2648256d-c3ea-43fa-b1c8-37e492017bf3",
+                    "leftValue": "={{ $json.Qualification }}",
+                    "rightValue": "Graduation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Graduation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        544,
+        -208
+      ],
+      "id": "75039af9-ab83-45f1-b73e-42fed8dee665",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Courses",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "python development"
+                  },
+                  {
+                    "option": "java development"
+                  },
+                  {
+                    "option": "Database management"
+                  },
+                  {
+                    "option": "Mobile app development"
+                  },
+                  {
+                    "option": "Data Science"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        784,
+        -192
+      ],
+      "id": "b6a5cda0-7f11-4424-abc0-8daf6976a7c7",
+      "name": "Intermediate Courses",
+      "webhookId": "99c27a77-f73f-4b31-83a5-63cbab906e8a"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Courses",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "web development"
+                  },
+                  {
+                    "option": "E-commerce "
+                  },
+                  {
+                    "option": "Digital Marketing and SEO"
+                  },
+                  {
+                    "option": "Social Media Management"
+                  },
+                  {
+                    "option": "graphic Designing"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        784,
+        -352
+      ],
+      "id": "ad1702e8-c80f-436a-b96e-5dd84dc8ddd4",
+      "name": "Matric Courses",
+      "webhookId": "99c27a77-f73f-4b31-83a5-63cbab906e8a"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Courses",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Agentic AI"
+                  },
+                  {
+                    "option": "Gen AI"
+                  },
+                  {
+                    "option": "Cloud Computing"
+                  },
+                  {
+                    "option": "Cyber security"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        784,
+        -16
+      ],
+      "id": "cfedefe8-642b-44da-8622-86b00b8a5388",
+      "name": "Graduation Courses",
+      "webhookId": "99c27a77-f73f-4b31-83a5-63cbab906e8a"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Registration form').item.json.Email }}",
+        "subject": "Registartion confirmed",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Registration Confirmation</title>\n</head>\n<body style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;\">\n  <h2 style=\"color: #2c3e50;\">Registration Confirmation</h2>\n  <p>Dear {{ $('Registration form').item.json['Applicant\\'s name'] }}    ,</p>\n  <p>Congratulations! Your registration for the Future Leaders Program at Horizon Academy has been successfully completed. Below are your registration details:</p>\n  <ul>\n    <li><strong>Name:</strong>{{ $('Registration form').item.json['Applicant\\'s name'] }}        </li>\n    <li><strong>Qualification:</strong> {{ $('second page').item.json.Qualification }}</li>\n{{ $json.Courses }}    <li><strong>Selected Courses:</strong>                                            </li>\n  </ul>\n  <h3 style=\"color: #2c3e50;\">Next Steps: Fee Submission</h3>\n  <p>To finalize your enrollment, please submit the required fees by September 20, 2025. You can make the payment via the following methods:</p>\n  <ul>\n    <li><strong>Bank Transfer:</strong> Horizon Academy, Account Number: 1234-5678-9012-3456, IFSC Code: HABC0001234, Bank of Progress</li>\n    <li><strong>Online Payment:</strong> Visit our payment portal at <a href=\"https://horizonacademy.com/payment\" style=\"color: #007bff;\">https://horizonacademy.com/payment</a></li>\n  </ul>\n  <p>Please include your name in the payment reference. Once the payment is confirmed, you will receive a confirmation email with your course schedule and access details.</p>\n  <p>If you have any questions or need assistance, feel free to contact us at support@horizonacademy.com or call us at +1-800-555-1234.</p>\n  <p>Thank you for choosing Horizon Academy. We look forward to helping you achieve your goals!</p>\n  <p>Best regards,<br>\n  Horizon Academy Team<br>\n  <a href=\"https://horizonacademy.com\" style=\"color: #007bff;\">https://horizonacademy.com</a><br>\n  support@horizonacademy.com | +1-800-555-1234</p>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1072,
+        -192
+      ],
+      "id": "96904827-160d-4b79-bbe1-9319cf108b6e",
+      "name": "Send a message1",
+      "webhookId": "b88ba3c3-0482-44e2-b9ab-54a09672cc9b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "kTbMjYZ5lbAyiPvx",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Registration form": {
+      "main": [
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "second page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "second page": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Matric Courses",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Intermediate Courses",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Graduation Courses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Matric Courses": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Graduation Courses": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intermediate Courses": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f63a72ee-a7e0-485c-b2b9-6a54cbff4dc5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cd79b49ec60ce70ab244da4f56096b51af37f65854b8a00c444782887541638f"
+  },
+  "id": "fJHEoVJTOdIMeHRr",
+  "tags": []
+}
